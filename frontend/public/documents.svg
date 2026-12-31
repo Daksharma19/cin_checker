@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 145" fill="none">
+<defs>
+<linearGradient id="purple" x2=".8" y2="1"><stop stop-color="#c79bd4"/><stop offset="1" stop-color="#864d94"/></linearGradient>
+<linearGradient id="shield" x2=".6" y2="1"><stop stop-color="#b675c6"/><stop offset="1" stop-color="#753d85"/></linearGradient>
+<filter id="shadow" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#62316f" flood-opacity=".18"/></filter>
+<path id="spark" d="M0-9Q1-1 8 0Q1 1 0 9Q-1 1-8 0Q-1-1 0-9" fill="#a860b9"/>
+</defs>
+<ellipse cx="176" cy="80" rx="115" ry="49" fill="#f0e6f5" transform="rotate(-8 176 80)"/>
+<ellipse cx="170" cy="79" rx="151" ry="32" transform="rotate(-10 170 79)" stroke="#c79bd4" stroke-dasharray="4 5"/>
+<use href="#spark" x="81" y="40"/><use href="#spark" x="270" y="93"/><use href="#spark" transform="translate(235 24) scale(.65)"/>
+<circle cx="55" cy="87" r="3" fill="#c79bd4"/><circle cx="295" cy="42" r="4" fill="#c79bd4"/>
+<g filter="url(#shadow)">
+<rect x="105" y="26" width="82" height="98" rx="9" fill="url(#purple)" transform="rotate(-14 146 75)"/>
+<g transform="rotate(8 170 70)">
+<path d="M139 13H190L214 37V111Q214 120 205 120H139Q130 120 130 111V22Q130 13 139 13Z" fill="white" stroke="#dfc9e7" stroke-width="1.5"/>
+<path d="M190 13V30Q190 37 197 37H214" fill="#e4cee9"/>
+<path d="M146 34H170" stroke="#a860b9" stroke-width="6" stroke-linecap="round"/>
+<path d="M146 51H196M146 63H196M146 75H180M146 96H162" stroke="#dfc9e7" stroke-width="5" stroke-linecap="round"/>
+</g></g>
+<g filter="url(#shadow)">
+<path d="M214 60Q227 70 245 72V89Q245 115 214 130Q183 115 183 89V72Q201 70 214 60Z" fill="url(#shield)" stroke="#fff" stroke-width="3"/>
+<path d="M201 93L210 102L228 83" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>
