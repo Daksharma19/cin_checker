@@ -1,3 +1,4 @@
+import { handleTyping } from "./typing";
 import { useState, type RefObject } from "react";
 import { normalize, validate } from "./validate";
 
@@ -71,7 +72,7 @@ export function Editor({
           spellCheck={false}
           autoCapitalize="characters"
           placeholder="Paste CINs or LLPINs here, one per line"
-          onChange={(e) => update(e.target.value)}
+          onChange={(e) => handleTyping(e, update)}
           onScroll={(e) =>
             setScroll({
               top: e.currentTarget.scrollTop,

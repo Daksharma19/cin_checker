@@ -368,6 +368,9 @@ details {
   td:nth-child(3) {
     grid-column: 1/-1;
   }
+  td[data-empty] {
+    display: none;
+  }
   td[data-title]::before {
     content: attr(data-title);
     display: block;
@@ -577,4 +580,59 @@ textarea {
   color: white;
   border-radius: 6px;
   padding: 5px 14px;
+}
+.drop-zone {
+  width: 100%;
+  margin-top: 16px;
+  border: 1px dashed #c79bd4;
+  border-radius: 10px;
+  padding: 13px 8px;
+  color: #545e6d;
+  background: #fcf9fd;
+  font-weight: 400;
+}
+.drop-zone strong,
+.drop-zone svg {
+  color: #864d94;
+  font-weight: 650;
+}
+.drop-zone:hover,
+.dragging .drop-zone {
+  background: #f6eff8;
+  border-color: #864d94;
+}
+.import-panel.dragging {
+  outline: 2px solid #864d94;
+  outline-offset: 3px;
+}
+.import-options {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.import-options label {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  max-width: 100%;
+  min-width: 0;
+}
+.import-options select {
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+.import-options .primary {
+  padding: 8px 14px;
+  font-size: 14px;
+}
+.fix-button {
+  color: #794487;
+  border-color: #e4cee9;
+  background: #f6eff8;
+}
+.fix-button:hover:enabled {
+  background: #efe0f3;
 }

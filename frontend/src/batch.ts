@@ -32,3 +32,31 @@ export function replaceGroup(lines: string[], row: Row, value: string) {
   }
   return updated.join("\n");
 }
+
+// Only change separators and spacing. Never infer letters, codes or digits.
+function repairFormat(id: string) {
+  const compact = id
+    .replace(/[\s\u200b\ufeff]/gu, "")
+    .replace(/[‐‑‒–—−﹣－]/gu, "-");
+  const candidate = /^[A-Z]{3}[-_]*\d{4}$/.test(compact)
+    ? compact.slice(0, 3) + "-" + compact.slice(-4)
+    : compact.replace(/-/g, "");
+  return candidate !== id && !validate(candidate).error ? candidate : null;
+}
+
+export function autoFix(lines: string[], rows: Row[]) {
+  const updated = lines.slice();
+  let fixed = 0,
+    remaining = 0;
+  for (const row of rows) {
+    if (!row.error) continue;
+    const correction = repairFormat(row.id);
+    if (!correction) {
+      remaining++;
+      continue;
+    }
+    for (const n of row.lines) updated[n - 1] = correction;
+    fixed++;
+  }
+  return { text: updated.join("\n"), fixed, remaining };
+}

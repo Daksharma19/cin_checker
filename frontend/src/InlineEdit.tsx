@@ -1,3 +1,4 @@
+import { handleTyping } from "./typing";
 import { useState } from "react";
 import { normalize, validate } from "./validate";
 import type { Row } from "./batch";
@@ -70,7 +71,7 @@ export function InlineEdit({
           if (first && draft === row.id)
             event.target.setSelectionRange(first.start, first.end);
         }}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => handleTyping(event, setDraft)}
         onKeyDown={(event) => {
           if (event.key === "Escape") setDraft(null);
         }}

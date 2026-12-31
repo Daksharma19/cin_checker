@@ -14,6 +14,10 @@ Validation runs entirely in the browser. It does not verify registry records, in
 - [CIN state and type codes](https://learn.cspratik.com/docs/other-resources/state-codes-cin-format/)
 - [LLPIN format](https://www.indiafilings.com/llp-registration/registration-number)
 
+## File imports
+
+Choose Upload file or drop one UTF-8 TXT or comma-separated CSV file on the input panel. TXT uses one identifier per line. For multi-column CSVs, select the identifier column and check the header setting. Headers and blank lines retain their positions for line numbering. Choose Append to combine files or Replace input to start over. Imports validate locally and appended records use the combined input line numbers.
+
 ## Test data
 
-Paste the contents of [cin-llpin-1000.txt](fixtures/cin-llpin-1000.txt) into the checker. These synthetic examples include lookalike letters, non-ASCII digits, invisible characters, alternate hyphens, boundary years and invalid codes. Expect 1,000 input lines, 900 unique identifiers, 800 valid formats and 100 invalid formats. Of the 100 repeated identifiers, 80 are valid and 20 invalid.
+Upload or drag and drop [cin-llpin-1000.txt](sample_data/cin-llpin-1000.txt) into the checker. These synthetic examples include lookalike letters, non-ASCII digits, invisible characters, alternate hyphens, boundary years and invalid codes. Expect 1,000 input lines, 900 unique identifiers, 800 valid formats and 100 invalid formats. Of the 100 repeated identifiers, 80 are valid and 20 invalid.

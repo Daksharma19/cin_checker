@@ -1,10 +1,12 @@
+import { FileImport } from "./FileImport";
 import { InlineEdit, Occurrences } from "./InlineEdit";
-import { groupRows, replaceGroup, type Row } from "./batch";
+import { autoFix, groupRows, replaceGroup, type Row } from "./batch";
 import { Editor } from "./Editor";
 import { useRef, useState, useMemo, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
+  WandSparkles,
   Trash2,
   List,
   CircleCheck,
@@ -118,10 +120,26 @@ function Identifier({ row }: { row: Row }) {
 function Results({
   rows,
   edit,
+  lines,
+  update,
 }: {
   rows: Row[];
+  lines: string[];
+  update: (text: string) => void;
   edit: (row: Row, id: string) => void;
 }) {
+  const report = useRef<HTMLDialogElement>(null);
+  const [summary, setSummary] = useState({
+    fixed: 0,
+    remaining: 0,
+    original: "",
+  });
+  function fix() {
+    const { text, fixed, remaining } = autoFix(lines, rows);
+    setSummary({ fixed, remaining, original: lines.join("\n") });
+    if (fixed) update(text);
+    report.current?.showModal();
+  }
   const [filter, setFilter] = useState("All");
   const [size, setSize] = useState(10);
   const [page, setPage] = useState(1);
@@ -174,14 +192,27 @@ function Results({
             ))}
           </div>
         )}
-        <button
-          className="outline-btn ml-auto"
-          onClick={() => download(filtered)}
-          disabled={!visible.length}
-        >
-          <Download />
-          Export CSV
-        </button>
+        <div className="ml-auto flex items-center gap-2">
+          {!!rows.length && (
+            <button
+              className="outline-btn fix-button"
+              onClick={fix}
+              disabled={valid === rows.length}
+              title="Fix formatting across all pages"
+            >
+              <WandSparkles />
+              Auto fix
+            </button>
+          )}
+          <button
+            className="outline-btn"
+            onClick={() => download(filtered)}
+            disabled={!visible.length}
+          >
+            <Download />
+            Export CSV
+          </button>
+        </div>
       </div>
       {!!rows.length && (
         <p className="mb-3 text-sm text-slate-600">
@@ -225,7 +256,11 @@ function Results({
                     </span>
                   </td>
                   {fields(r).map((value, j) => (
-                    <td key={j} data-title={headers[j + 2]}>
+                    <td
+                      key={j}
+                      data-empty={!value || undefined}
+                      data-title={headers[j + 2]}
+                    >
                       {value || <span className="text-slate-400">—</span>}
                     </td>
                   ))}
@@ -302,6 +337,55 @@ function Results({
           </div>
         </nav>
       )}
+      <dialog
+        ref={report}
+        aria-label="Auto fix results"
+        onClose={() => setSummary({ fixed: 0, remaining: 0, original: "" })}
+      >
+        <div className="flex items-center justify-between">
+          <h2>Auto fix results</h2>
+          <button aria-label="Close" onClick={() => report.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <p className="flex flex-wrap items-center gap-2">
+          <strong className="text-green-700">{summary.fixed} fixed</strong>
+          <span>·</span>
+          <strong className={summary.remaining ? "text-red-700" : ""}>
+            {summary.remaining} could not be fixed
+          </strong>
+        </p>
+        <p>
+          Counts include unique identifiers across all pages.{" "}
+          {summary.remaining
+            ? "Review the remaining entries to correct them manually."
+            : "All identifiers now pass validation."}
+        </p>
+        <div className="mt-5 flex items-center justify-end gap-4">
+          {summary.fixed > 0 && (
+            <button
+              onClick={() => {
+                update(summary.original);
+                report.current?.close();
+              }}
+            >
+              Undo
+            </button>
+          )}
+          <button
+            className="primary"
+            onClick={() => {
+              if (summary.remaining) {
+                setFilter("Invalid");
+                setPage(1);
+              } else if (filter === "Invalid") setFilter("All");
+              report.current?.close();
+            }}
+          >
+            {summary.remaining ? "Review invalid" : "Done"}
+          </button>
+        </div>
+      </dialog>
     </section>
   );
 }
@@ -311,6 +395,7 @@ function App() {
   const editor = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
   const [live, setLive] = useState(false);
+  const [batchId, setBatchId] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
   const lines = useMemo(() => text.split("\n"), [text]);
   const { rows, count } = useBatch(lines, live);
@@ -355,7 +440,19 @@ function App() {
             className="hidden md:block w-[29%] max-h-[146px]"
           />
         </div>
-        <section className="panel p-4 sm:p-6">
+        <FileImport
+          hasInput={count > 0}
+          load={(value, append) => {
+            setText((previous) =>
+              append
+                ? previous + (previous.endsWith("\n") ? "" : "\n") + value
+                : value,
+            );
+            setLive(true);
+            setCollapsed(true);
+            setBatchId((id) => id + 1);
+          }}
+        >
           {collapsed && (
             <div className="flex items-center justify-between gap-2">
               <label className="flex items-center gap-2">
@@ -445,8 +542,14 @@ function App() {
               )}
             </div>
           </div>
-        </section>
-        <Results key={String(live)} rows={rows} edit={edit} />
+        </FileImport>
+        <Results
+          key={String(live) + batchId}
+          rows={rows}
+          edit={edit}
+          lines={lines}
+          update={setText}
+        />
       </main>
       <dialog ref={guide} aria-label="Format guide">
         <div className="flex items-center justify-between">

@@ -28,7 +28,7 @@ test("Unicode lookalikes remain distinct and invalid", () => {
 });
 test("1000-line fixture has expected counts", async () => {
   const text = await Bun.file(
-    new URL("../fixtures/cin-llpin-1000.txt", import.meta.url),
+    new URL("../sample_data/cin-llpin-1000.txt", import.meta.url),
   ).text();
   const lines = text.trimEnd().split("\n");
   expect(lines).toHaveLength(1000);
