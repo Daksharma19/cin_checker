@@ -304,7 +304,7 @@ summary {
 details {
   margin-top: 10px;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1150px) {
   .wrap {
     width: 94%;
   }
@@ -320,7 +320,7 @@ details {
     font-size: 13px;
   }
 }
-@media (max-width: 850px) {
+@media (max-width: 960px) {
   .wrap {
     width: 92%;
   }
@@ -635,4 +635,73 @@ textarea {
 }
 .fix-button:hover:enabled {
   background: #efe0f3;
+}
+.privacy-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  color: #536379;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 18px 6px 0;
+}
+.privacy-note svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #864d94;
+}
+textarea::placeholder {
+  color: #637287;
+  opacity: 1;
+}
+.numbers {
+  color: #657287;
+}
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible {
+  outline: 3px solid #864d94;
+  outline-offset: 3px;
+}
+.hero p {
+  max-width: 60ch;
+}
+.issue {
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .result-actions {
+    margin: 0;
+    width: 100%;
+  }
+  .result-actions button {
+    flex: 1;
+    min-height: 39px;
+  }
+  .filters button {
+    padding: 7px 3px;
+    gap: 4px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .filters button .dot {
+    flex-shrink: 0;
+  }
+  .privacy-note {
+    font-size: 12px;
+  }
+  .edit-link {
+    min-height: 34px;
+  }
+  .editor {
+    font-size: 14px;
+  }
+  .import-panel button {
+    min-height: 36px;
+  }
+}
+td[data-title] {
+  overflow-wrap: anywhere;
 }

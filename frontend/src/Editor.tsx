@@ -71,7 +71,7 @@ export function Editor({
           value={text}
           spellCheck={false}
           autoCapitalize="characters"
-          placeholder="Paste CINs or LLPINs here, one per line"
+          placeholder={"Type or paste here\nL17110MH1973PLC019786\nAAB-1234"}
           onChange={(e) => handleTyping(e, update)}
           onScroll={(e) =>
             setScroll({

@@ -204,6 +204,18 @@ function structuralIssues(id: string, pattern: string): Issue[] {
 }
 
 export function validate(id: string): Result {
+  // Avoid assigning an entity to unrelated text or a whole pasted paragraph.
+  const tooLong = id.length > 48;
+  if (
+    tooLong ||
+    (!/[0-9]/.test(id) && !/^[A-Z]{3}[-–—]/.test(id) && id.length !== 21) ||
+    /^\d+$/.test(id)
+  ) {
+    const error = tooLong
+      ? `This line has ${id.length.toLocaleString("en-IN")} characters. Use one 21-character CIN or 8-character LLPIN per line.`
+      : "Enter a CIN like L17110MH1973PLC019786 or an LLPIN like AAB-1234.";
+    return { id, error, issues: [{ start: 0, end: id.length, hint: error }] };
+  }
   const isLLP =
     id.length < 15 &&
     (id[3] === "-" ||

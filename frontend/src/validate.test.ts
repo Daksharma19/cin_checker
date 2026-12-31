@@ -75,3 +75,20 @@ test("distinguishes missing, extra and mistyped characters", () => {
     { start: 20, end: 20 },
   ]);
 });
+test("blank lines and whitespace do not create results", () => {
+  expect(entries("\n \t\n\r\n")).toEqual([]);
+});
+test("unrecognized text does not claim an entity type", () => {
+  for (const id of ["NOT A NUMBER", "123456", "???"]) {
+    const result = validate(id);
+    expect(result.entity).toBeUndefined();
+    expect(result.error).toContain("LLPIN");
+  }
+});
+test("an extremely long entry remains intact with one actionable issue", () => {
+  const id = "9".repeat(20000);
+  const result = validate(id);
+  expect(result.id).toBe(id);
+  expect(result.issues).toHaveLength(1);
+  expect(result.error).toContain("per line");
+});

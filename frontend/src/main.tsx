@@ -6,6 +6,7 @@ import { useRef, useState, useMemo, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BookOpen,
+  ShieldCheck,
   WandSparkles,
   Trash2,
   List,
@@ -32,6 +33,7 @@ const sample = [
   "L17110MH1973PLC019786",
   "U72900KA2018PTC112345",
   "AAB-1234",
+  "ABC1234",
   "U12345XX2020PTC123456",
 ].join("\n");
 const headers = [
@@ -96,6 +98,15 @@ function useBatch(lines: string[], live: boolean) {
   return { rows, count };
 }
 function Identifier({ row }: { row: Row }) {
+  if (row.id.length > 48) {
+    return (
+      <code className="identifier" title="Select Edit to see the full entry">
+        <mark>
+          {row.id.slice(0, 12)}…{row.id.slice(-6)}
+        </mark>
+      </code>
+    );
+  }
   let cursor = 0;
   const parts = row.issues?.flatMap(({ start, end, hint }) => {
     const before = row.id.slice(cursor, start);
@@ -165,6 +176,8 @@ function Results({
     setPage(value);
     document.getElementById("results")?.scrollIntoView({ block: "start" });
   }
+  if (!rows.length) return null;
+  const total = rows.reduce((n, row) => n + row.lines.length, 0);
   return (
     <section id="results" aria-label="Validation results">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-4">
@@ -192,7 +205,7 @@ function Results({
             ))}
           </div>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="result-actions ml-auto flex items-center gap-2">
           {!!rows.length && (
             <button
               className="outline-btn fix-button"
@@ -215,9 +228,12 @@ function Results({
         </div>
       </div>
       {!!rows.length && (
-        <p className="mb-3 text-sm text-slate-600">
-          {rows.length} unique identifiers from{" "}
-          {rows.reduce((n, row) => n + row.lines.length, 0)} input records
+        <p role="status" className="mb-3 text-sm text-slate-600">
+          {rows.length} unique identifier{rows.length === 1 ? "" : "s"} from{" "}
+          {total} input {total === 1 ? "record" : "records"}
+          <span className="sr-only">
+            . {valid} valid, {rows.length - valid} invalid.
+          </span>
         </p>
       )}
       <div className="panel overflow-hidden">
@@ -261,7 +277,7 @@ function Results({
                       data-empty={!value || undefined}
                       data-title={headers[j + 2]}
                     >
-                      {value || <span className="text-slate-400">—</span>}
+                      {value || <span className="text-slate-500">—</span>}
                     </td>
                   ))}
                 </tr>
@@ -431,7 +447,8 @@ function App() {
           <div>
             <h1>CIN &amp; LLPIN Checker</h1>
             <p>
-              Validate Indian company and LLP identifiers in bulk, one per line.
+              Check Indian company and LLP identifiers. Enter one per line or
+              upload a file.
             </p>
           </div>
           <img
@@ -441,6 +458,35 @@ function App() {
           />
         </div>
         <FileImport
+          actions={
+            !collapsed && (
+              <div className="flex items-center justify-between mt-4">
+                <span className="count">
+                  <b>{count}</b> identifier{count === 1 ? "" : "s"}
+                  {live && (
+                    <span className="ml-3 text-green-700 text-xs">
+                      Live updates
+                    </span>
+                  )}
+                </span>
+                {live ? (
+                  <button
+                    className="text-plum"
+                    disabled={!count}
+                    aria-expanded={true}
+                    aria-controls="input-panel"
+                    onClick={check}
+                  >
+                    Collapse <ChevronUp />
+                  </button>
+                ) : (
+                  <button className="primary" disabled={!count} onClick={check}>
+                    Validate <ArrowRight size={18} />
+                  </button>
+                )}
+              </div>
+            )
+          }
           hasInput={count > 0}
           load={(value, append) => {
             setText((previous) =>
@@ -479,7 +525,7 @@ function App() {
                 {text === sample ? (
                   <span className="sample">Sample data</span>
                 ) : (
-                  !text && (
+                  !count && (
                     <button
                       className="text-plum"
                       onClick={() => {
@@ -492,7 +538,7 @@ function App() {
                     </button>
                   )
                 )}
-                {(!text || text === sample) && (
+                {(!count || text === sample) && (
                   <div className="h-4 border-l border-slate-200" />
                 )}
                 <button
@@ -516,33 +562,11 @@ function App() {
               update={setText}
               check={check}
             />
-            <div className="flex items-center justify-between mt-4">
-              <span className="count">
-                <b>{count}</b> identifier{count === 1 ? "" : "s"}
-                {live && (
-                  <span className="ml-3 text-green-700 text-xs">
-                    Live updates
-                  </span>
-                )}
-              </span>
-              {live ? (
-                <button
-                  className="text-plum"
-                  disabled={!count}
-                  aria-expanded={true}
-                  aria-controls="input-panel"
-                  onClick={check}
-                >
-                  Collapse <ChevronUp />
-                </button>
-              ) : (
-                <button className="primary" disabled={!count} onClick={check}>
-                  Validate <ArrowRight size={18} />
-                </button>
-              )}
-            </div>
           </div>
         </FileImport>
+        <p className="privacy-note">
+          <ShieldCheck size={17} />
+        </p>
         <Results
           key={String(live) + batchId}
           rows={rows}
@@ -586,8 +610,15 @@ function App() {
           Use three letters, a hyphen and four digits. LLPINs do not encode
           listing status, state, incorporation year or company type.
         </p>
+        <h3>Correcting errors</h3>
         <p>
-          Checks run in your browser. Blank lines are ignored, surrounding
+          Red highlights mark errors. A hollow box marks a missing character.
+          Choose Edit to correct a result and all its duplicates. Auto fix
+          checks spacing and separators across all pages. You can undo the
+          changes in the confirmation window.
+        </p>
+        <p>
+          Blank lines are ignored, surrounding
           spaces are trimmed and letters are converted to uppercase.
         </p>
       </dialog>

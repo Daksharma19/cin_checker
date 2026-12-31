@@ -4,10 +4,12 @@ import { parseRecords, extractRecords, type Records } from "./importRecords";
 
 export function FileImport({
   children,
+  actions,
   hasInput,
   load,
 }: {
   children: ReactNode;
+  actions: ReactNode;
   hasInput: boolean;
   load: (value: string, append: boolean) => void;
 }) {
@@ -195,6 +197,7 @@ export function FileImport({
           {error}
         </p>
       )}
+      {actions}
     </section>
   );
 }
